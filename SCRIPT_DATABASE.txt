@@ -1,0 +1,130 @@
+---
+SCRIPT DE ENTORNO ESENCIAL PARA EL SISTEMA DE BIBLIOTECA
+---
+Este script crea la base de datos, todas las tablas y carga los datos de catálogo mínimos necesarios para que la aplicación funcione. No incluye datos de ejemplo.
+---
+
+CREATE DATABASE IF NOT EXISTS `biblioteca` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+USE `biblioteca`;
+
+DROP TABLE IF EXISTS `nacionalidad`;
+CREATE TABLE `nacionalidad` (
+  `ID_NACIONALIDAD` int NOT NULL,
+  `NOMBRE_NACIONALIDAD` varchar(60) DEFAULT NULL,
+  PRIMARY KEY (`ID_NACIONALIDAD`)
+) ENGINE=InnoDB;
+
+DROP TABLE IF EXISTS `genero`;
+CREATE TABLE `genero` (
+  `ID_GENERO` int NOT NULL,
+  `NOMBRE_GENERO` varchar(60) DEFAULT NULL,
+  PRIMARY KEY (`ID_GENERO`)
+) ENGINE=InnoDB;
+
+DROP TABLE IF EXISTS `localidad`;
+CREATE TABLE `localidad` (
+  `ID_LOCALIDAD` int NOT NULL,
+  `NOMBRE_LOCALIDAD` varchar(70) DEFAULT NULL,
+  PRIMARY KEY (`ID_LOCALIDAD`)
+) ENGINE=InnoDB;
+
+DROP TABLE IF EXISTS `bibliotecario`;
+CREATE TABLE `bibliotecario` (
+  `ID_BIBLIOTECARIO` int NOT NULL,
+  `EMAIL` varchar(40) DEFAULT NULL,
+  `TELEFONO` int DEFAULT NULL,
+  `NOMBRES` varchar(30) DEFAULT NULL,
+  `APELLIDOS` varchar(30) DEFAULT NULL,
+  PRIMARY KEY (`ID_BIBLIOTECARIO`)
+) ENGINE=InnoDB;
+
+DROP TABLE IF EXISTS `autor`;
+CREATE TABLE `autor` (
+  `ID_AUTOR` int NOT NULL,
+  `NOMBRE` varchar(60) DEFAULT NULL,
+  `APELLIDO` varchar(60) DEFAULT NULL,
+  `ID_NACIONALIDAD` int NOT NULL,
+  PRIMARY KEY (`ID_AUTOR`),
+  CONSTRAINT `RefNACIONALIDAD15` FOREIGN KEY (`ID_NACIONALIDAD`) REFERENCES `nacionalidad` (`ID_NACIONALIDAD`)
+) ENGINE=InnoDB;
+
+DROP TABLE IF EXISTS `socio`;
+CREATE TABLE `socio` (
+  `ID_SOCIO` int NOT NULL,
+  `EMAIL` varchar(40) DEFAULT NULL,
+  `TELEFONO` int DEFAULT NULL,
+  `NOMBRES` varchar(30) DEFAULT NULL,
+  `APELLIDOS` varchar(30) DEFAULT NULL,
+  `ID_LOCALIDAD` int NOT NULL,
+  PRIMARY KEY (`ID_SOCIO`),
+  CONSTRAINT `RefLOCALIDAD19` FOREIGN KEY (`ID_LOCALidad`) REFERENCES `localidad` (`ID_LOCALIDAD`)
+) ENGINE=InnoDB;
+
+ALTER TABLE socio MODIFY COLUMN TELEFONO VARCHAR(20);
+
+DROP TABLE IF EXISTS `libro`;
+CREATE TABLE `libro` (
+  `ID_LIBRO` int NOT NULL,
+  `TITULO` varchar(70) DEFAULT NULL,
+  `CANT_PAGINAS` int DEFAULT NULL,
+  `ID_AUTOR` int NOT NULL,
+  `ID_GENERO` int NOT NULL,
+  PRIMARY KEY (`ID_LIBRO`),
+  CONSTRAINT `RefAUTOR16` FOREIGN KEY (`ID_AUTOR`) REFERENCES `autor` (`ID_AUTOR`),
+  CONSTRAINT `RefGENERO17` FOREIGN KEY (`ID_GENERO`) REFERENCES `genero` (`ID_GENERO`)
+) ENGINE=InnoDB;
+
+DROP TABLE IF EXISTS `copia_libro`;
+CREATE TABLE `copia_libro` (
+  `ID_LIBRO` int NOT NULL,
+  `ID_COPIA` int NOT NULL,
+  `ESTADO` varchar(100) DEFAULT NULL,
+  PRIMARY KEY (`ID_LIBRO`,`ID_COPIA`),
+  CONSTRAINT `RefLIBRO4` FOREIGN KEY (`ID_LIBRO`) REFERENCES `libro` (`ID_LIBRO`)
+) ENGINE=InnoDB;
+
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS `suspencion`;
+DROP TABLE IF EXISTS `prestamo`;
+SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE `prestamo` (
+  `ID_PRESTAMO` int NOT NULL AUTO_INCREMENT,
+  `ID_SOCIO` int NOT NULL,
+  `FECHA_REAL_DEVOLUCION` date DEFAULT NULL,
+  `FECHA_PRESTAMO` date DEFAULT NULL,
+  `FECHA_DEVOLUCION` date DEFAULT NULL,
+  `OBSERVACION` varchar(200) DEFAULT NULL,
+  `ID_LIBRO` int NOT NULL,
+  `ID_COPIA` int NOT NULL,
+  `ID_BIBLIOTECARIO` int NOT NULL,
+  PRIMARY KEY (`ID_PRESTAMO`),
+  CONSTRAINT `RefBIBLIOTECARIO18` FOREIGN KEY (`ID_BIBLIOTECARIO`) REFERENCES `bibliotecario` (`ID_BIBLIOTECARIO`),
+  CONSTRAINT `RefCOPIA_LIBRO12` FOREIGN KEY (`ID_LIBRO`, `ID_COPIA`) REFERENCES `copia_libro` (`ID_LIBRO`, `ID_COPIA`),
+  CONSTRAINT `RefSOCIO7` FOREIGN KEY (`ID_SOCIO`) REFERENCES `socio` (`ID_SOCIO`)
+) ENGINE=InnoDB;
+
+CREATE TABLE `suspencion` (
+  `ID_SUSPENCION` int NOT NULL,
+  `FECHA_HASTA` date DEFAULT NULL,
+  `ID_PRESTAMO` int NOT NULL,
+  PRIMARY KEY (`ID_SUSPENCION`),
+  CONSTRAINT `RefPRESTAMO14` FOREIGN KEY (`ID_PRESTAMO`) REFERENCES `prestamo` (`ID_PRESTAMO`)
+) ENGINE=InnoDB;
+
+INSERT INTO `nacionalidad` (`ID_NACIONALIDAD`, `NOMBRE_NACIONALIDAD`) VALUES (1, 'Argentina'), (2, 'Colombiana'), (3, 'Española'), (4, 'Chilena');
+
+INSERT INTO `genero` (`ID_GENERO`, `NOMBRE_GENERO`) VALUES (1, 'Cuento'), (2, 'Realismo Mágico'), (3, 'Novela Psicológica'), (4, 'Novela de Caballerías'), (5, 'Drama');
+
+INSERT INTO `autor` (`ID_AUTOR`, `NOMBRE`, `APELLIDO`, `ID_NACIONALIDAD`) VALUES (1, 'Jorge Luis', 'Borges', 1), (2, 'Gabriel', 'García Márquez', 2), (3, 'Ernesto', 'Sabato', 1), (4, 'Miguel', 'de Cervantes', 3), (5, 'Isabel', 'Allende', 4);
+
+INSERT INTO `libro` (`ID_LIBRO`, `TITULO`, `CANT_PAGINAS`, `ID_AUTOR`, `ID_GENERO`) VALUES (1, 'El Aleph', 210, 1, 1), (2, 'Cien años de soledad', 496, 2, 2), (3, 'Ficciones', 224, 1, 1), (4, 'El túnel', 152, 3, 3), (5, 'Don Quijote de la Mancha', 863, 4, 4), (6, 'La casa de los espíritus', 491, 5, 2);
+
+INSERT INTO `localidad` (`ID_LOCALIDAD`, `NOMBRE_LOCALIDAD`) VALUES (1, 'Posadas'), (2, 'Garupá'), (3, 'Oberá'), (4, 'Eldorado'), (5, 'Candelaria');
+
+-- Copias de Libros (Todas inician como 'Disponible')
+INSERT INTO `copia_libro` (`ID_LIBRO`, `ID_COPIA`, `ESTADO`) VALUES (1, 1, 'Disponible'), (1, 2, 'Disponible'), (1, 3, 'Disponible'), (2, 1, 'Disponible'), (2, 2, 'Disponible'), (3, 1, 'Disponible'), (3, 2, 'Disponible'), (4, 1, 'Disponible'), (4, 2, 'Disponible'), (5, 1, 'Disponible'), (5, 2, 'Disponible'), (5, 3, 'Disponible'), (6, 1, 'Disponible'), (6, 2, 'Disponible');
+
+INSERT INTO `bibliotecario` (`ID_BIBLIOTECARIO`, `EMAIL`, `TELEFONO`, `NOMBRES`, `APELLIDOS`) VALUES (1, 'juan.perez@biblioteca.com', 111222, 'Juan', 'Perez'), (2, 'ana.gomez@biblioteca.com', 333444, 'Ana', 'Gomez');
+
+SELECT 'El entorno de la base de datos ha sido configurado correctamente y está listo para usarse.' AS Mensaje_Final;
